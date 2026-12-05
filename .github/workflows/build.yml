@@ -23,7 +23,7 @@ jobs:
           sed -i 's/1\.19\.7/1.15.5/g' build.gradle gradle.properties settings.gradle 2>/dev/null || true
           sed -i 's#gradle-[0-9.]*-\(bin\|all\)\.zip#gradle-9.4.1-bin.zip#' gradle/wrapper/gradle-wrapper.properties 2>/dev/null || true
           chmod +x gradlew
-          ./gradlew build --stacktrace
+          ./gradlew build
       - uses: actions/upload-artifact@v4
         with:
           name: fedya-mod
