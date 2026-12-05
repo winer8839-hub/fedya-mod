@@ -20,7 +20,7 @@ jobs:
           F=$(find project -name build.gradle -o -name build.gradle.kts | head -n1)
           DIR=$(dirname "$F")
           cd "$DIR"
-          sed -i 's/1\.19\.7/1.15.5/g' build.gradle gradle.properties settings.gradle 2>/dev/null || true
+          sed -i 's/1\.19-SNAPSHOT/1.15.5/g; s/1\.19\.7/1.15.5/g' build.gradle gradle.properties settings.gradle 2>/dev/null || true
           sed -i 's#gradle-[0-9.]*-\(bin\|all\)\.zip#gradle-9.4.1-bin.zip#' gradle/wrapper/gradle-wrapper.properties 2>/dev/null || true
           chmod +x gradlew
           ./gradlew build
