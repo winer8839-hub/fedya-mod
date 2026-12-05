@@ -1,0 +1,25 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unzip
+        run: unzip -o ./*.zip -d project
+      - name: Build
+        run: |
+          DIR=$(dirname "$(find project -name gradlew | head -n1)")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedya-mod
+          path: project/**/build/libs/*.jar
