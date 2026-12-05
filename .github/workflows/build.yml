@@ -12,13 +12,18 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Unzip
-        run: unzip -o ./*.zip -d project
+        run: |
+          unzip -o ./*.zip -d project
+          find project -maxdepth 3 | head -50
       - name: Build
         run: |
-          DIR=$(dirname "$(find project -name gradlew | head -n1)")
+          F=$(find project -name build.gradle -o -name build.gradle.kts | head -n1)
+          DIR=$(dirname "$F")
           cd "$DIR"
+          sed -i 's/1\.19\.7/1.15.5/g' build.gradle gradle.properties settings.gradle 2>/dev/null || true
+          sed -i 's#gradle-[0-9.]*-\(bin\|all\)\.zip#gradle-9.4.1-bin.zip#' gradle/wrapper/gradle-wrapper.properties 2>/dev/null || true
           chmod +x gradlew
-          ./gradlew build
+          ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: fedya-mod
