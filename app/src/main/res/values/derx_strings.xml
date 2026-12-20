@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="derx_settings_title" translatable="false">Derx Tube</string>
+    <string name="derx_cat_look">Look and feel</string>
+    <string name="derx_cat_filters">Filters</string>
+    <string name="derx_spring_title">Spring animations</string>
+    <string name="derx_spring_summary">Bouncy press and appear effects in lists</string>
+    <string name="derx_banner_pick_title">Choose banner</string>
+    <string name="derx_banner_pick_summary">Image shown at the top of the home screen</string>
+    <string name="derx_banner_clear_title">Remove banner</string>
+    <string name="derx_banner_saved">Banner saved</string>
+    <string name="derx_banner_removed">Banner removed</string>
+    <string name="derx_banner_failed">Could not load that image</string>
+    <string name="derx_hide_live_title">Hide live streams</string>
+    <string name="derx_hide_live_summary">Removes live broadcasts and stream recordings from lists</string>
+    <string name="derx_year_filter_title">Filter by upload year</string>
+    <string name="derx_year_filter_summary">Show only videos uploaded within the range below</string>
+    <string name="derx_year_from">From year</string>
+    <string name="derx_year_to">To year</string>
+
+    <string-array name="derx_years" translatable="false">
+        <item>2015</item>
+        <item>2016</item>
+        <item>2017</item>
+        <item>2018</item>
+        <item>2019</item>
+        <item>2020</item>
+        <item>2021</item>
+        <item>2022</item>
+        <item>2023</item>
+        <item>2024</item>
+        <item>2025</item>
+        <item>2026</item>
+    </string-array>
+</resources>

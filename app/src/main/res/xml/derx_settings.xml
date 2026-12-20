@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/derx_settings_title">
+
+    <PreferenceCategory
+        android:title="@string/derx_cat_look"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="derx_spring"
+            android:summary="@string/derx_spring_summary"
+            android:title="@string/derx_spring_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="derx_banner_pick"
+            android:summary="@string/derx_banner_pick_summary"
+            android:title="@string/derx_banner_pick_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="derx_banner_clear"
+            android:title="@string/derx_banner_clear_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/derx_cat_filters"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="derx_hide_live"
+            android:summary="@string/derx_hide_live_summary"
+            android:title="@string/derx_hide_live_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="derx_year_filter"
+            android:summary="@string/derx_year_filter_summary"
+            android:title="@string/derx_year_filter_title"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="2015"
+            android:dependency="derx_year_filter"
+            android:entries="@array/derx_years"
+            android:entryValues="@array/derx_years"
+            android:key="derx_year_from"
+            android:title="@string/derx_year_from"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="2026"
+            android:dependency="derx_year_filter"
+            android:entries="@array/derx_years"
+            android:entryValues="@array/derx_years"
+            android:key="derx_year_to"
+            android:title="@string/derx_year_to"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+</PreferenceScreen>
