@@ -1,0 +1,53 @@
+name: Build Derx Tube (patched YouTube)
+
+on:
+  push:
+    branches: [derx-yt]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Build patched YouTube
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          ./build.sh config.toml 2>&1 | tee build.log
+
+      - name: Fetch MicroG-RE (needed to sign in)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R MorpheApp/MicroG-RE --pattern '*.apk' --dir build || echo "microG download failed"
+          ls -lh build
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: derx-tube-apk
+          path: build/*.apk
+          retention-days: 14
+
+      - name: Push build log to derx-logs branch (for debugging)
+        if: always()
+        run: |
+          mkdir -p /tmp/logs && cp build.log build.md /tmp/logs/ 2>/dev/null || true
+          ls -lh build > /tmp/logs/build-dir.txt 2>&1 || true
+          git config user.name "derx-bot" && git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan derx-logs && git rm -rfq . >/dev/null 2>&1 || true
+          cp /tmp/logs/* . && git add -A && git commit -qm "build log $GITHUB_RUN_ID" && git push -f origin derx-logs

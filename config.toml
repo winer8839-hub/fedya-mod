@@ -1,0 +1,17 @@
+# Derx Tube - YouTube patched with Morphe patches (black & white, own name/icon/header)
+parallel-jobs = 1
+enable-module-update = false
+rv-brand = "Derx"
+
+[Derx-Tube]
+app-name = "Derx Tube"
+build-mode = "apk"
+version = "auto"
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
+archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.youtube"
+enable-update-checks = false
+patcher-args = """\
+  -e 'Theme' -OdarkThemeColor='#000000' -OlightThemeColor='#FFFFFF' \
+  -e 'Custom branding' -OcustomName='Derx Tube' -OappIcon='Custom' -OcustomIcon='assets/icon' \
+  -e 'Change header' -Ocustom='assets/header' \
+  """
