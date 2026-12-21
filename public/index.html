@@ -506,7 +506,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   var SPEAK_BTN = '<button class="speak" data-speak aria-label="Озвучить"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Озвучить</button>';
   var SPEAK_ON = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Стоп';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var TTS = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var NTTS = null;
+  try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) NTTS = Capacitor.registerPlugin('TextToSpeech'); } catch (e) { NTTS = null; }
+  var WEBTTS = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var TTS = !!NTTS || WEBTTS;
   var rec = null, speakingBtn = null, toastTimer = null;
 
   function toast(msg) {
@@ -549,6 +552,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   }
   function pickVoice() {
     if (!TTS) return null;
+    if (!WEBTTS) return null;
     var vs = speechSynthesis.getVoices().filter(function (v) { return /^ru/i.test(v.lang); });
     var name = store.get('nf_voice', '');
     var found = vs.filter(function (v) { return v.name === name; })[0];
@@ -560,13 +564,20 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
     btn.innerHTML = on ? SPEAK_ON : SPEAK_BTN.replace(/^<button[^>]*>|<\/button>$/g, '');
   }
   function stopSpeaking() {
-    if (TTS) speechSynthesis.cancel();
+    if (NTTS) { try { NTTS.stop(); } catch (e) {} } else if (WEBTTS) speechSynthesis.cancel();
     if (speakingBtn) setSpeakBtn(speakingBtn, false);
     speakingBtn = null;
   }
   function speak(text, btn) {
     if (!TTS) { toast('Озвучивание недоступно в этом браузере.'); return; }
     stopSpeaking();
+    if (NTTS) {
+      speakingBtn = btn; setSpeakBtn(btn, true);
+      var done = function () { if (speakingBtn === btn) { setSpeakBtn(btn, false); speakingBtn = null; } };
+      NTTS.speak({ text: plainForSpeech(text), lang: 'ru-RU', rate: Number(store.get('nf_rate', 1)) || 1, pitch: 1.0, volume: 1.0, category: 'ambient' })
+        .then(done, function () { done(); toast('Не удалось озвучить. Проверьте, что в телефоне включён синтез речи.'); });
+      return;
+    }
     var u = new SpeechSynthesisUtterance(plainForSpeech(text));
     u.lang = 'ru-RU';
     u.rate = Number(store.get('nf_rate', 1)) || 1;
@@ -1037,7 +1048,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
     $$('#autoSpeakSeg button').forEach(function (b) { b.classList.toggle('on', (b.dataset.as === '1') === !!store.get('nf_autospeak', false)); });
     $$('#rateSeg button').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.rate) === Number(store.get('nf_rate', 1))); });
     var sel = $('#voiceSel');
-    var vs = TTS ? speechSynthesis.getVoices().filter(function (v) { return /^ru/i.test(v.lang); }) : [];
+    var vs = WEBTTS ? speechSynthesis.getVoices().filter(function (v) { return /^ru/i.test(v.lang); }) : [];
     sel.innerHTML = vs.length ? vs.map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(v.name) + '</option>'; }).join('')
       : '<option value="">По умолчанию</option>';
     sel.value = store.get('nf_voice', '') || (vs[0] ? vs[0].name : '');
@@ -1047,7 +1058,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   $('#autoSpeakSeg').addEventListener('click', function (e) { if (e.target.dataset.as !== undefined) { store.set('nf_autospeak', e.target.dataset.as === '1'); applyVoiceSettings(); } });
   $('#rateSeg').addEventListener('click', function (e) { if (e.target.dataset.rate) { store.set('nf_rate', Number(e.target.dataset.rate)); applyVoiceSettings(); } });
   $('#voiceSel').addEventListener('change', function (e) { store.set('nf_voice', e.target.value); });
-  if (TTS && speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = applyVoiceSettings;
+  if (WEBTTS && speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = applyVoiceSettings;
   $('#btnSettings').addEventListener('click', applyVoiceSettings);
 
   // ---------- мобильный вид: высота по видимой области (клавиатура) ----------

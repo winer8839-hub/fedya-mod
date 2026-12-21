@@ -133,8 +133,16 @@ function systemPrompt(mode, length, hasImages, search, memory, prefs) {
 }
 
 // ---------- провайдеры ----------
+// Ключи вида AQ.* — это ключи Vertex AI (Express Mode), остальные — Google AI Studio.
+function geminiUrl(method, query) {
+  if (API_KEY.startsWith('AQ.')) {
+    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${MODELS.gemini}:${method}?${query ? query + '&' : ''}key=${encodeURIComponent(API_KEY)}`;
+  }
+  return `https://generativelanguage.googleapis.com/v1beta/models/${MODELS.gemini}:${method}${query ? '?' + query : ''}`;
+}
+
 async function* streamGemini(messages, system, images, search, meta) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODELS.gemini}:streamGenerateContent?alt=sse`;
+  const url = geminiUrl('streamGenerateContent', 'alt=sse');
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: messages.map((m, i) => {
@@ -216,7 +224,10 @@ async function fetchWithRetry(url, opts) {
       clearTimeout(timer);
       if (res.ok) return res;
       const retryable = res.status === 429 || res.status >= 500;
-      lastErr = new Error(`Провайдер вернул ошибку ${res.status}`);
+      let detail = '';
+      try { const t = await res.text(); const j = JSON.parse(t); detail = (j.error && j.error.message) || ''; } catch (_) {}
+      console.error('Provider error', res.status, detail.slice(0, 300));
+      lastErr = new Error(`Провайдер вернул ошибку ${res.status}` + (detail ? ': ' + detail.slice(0, 160) : ''));
       if (!retryable) break;
     } catch (e) {
       clearTimeout(timer);
@@ -262,7 +273,7 @@ async function callOnce(system, userText) {
     const j = await res.json();
     return (j.content || []).map(c => c.text || '').join('');
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODELS.gemini}:generateContent`;
+  const url = geminiUrl('generateContent');
   const res = await fetchWithRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
