@@ -1,0 +1,14 @@
+{
+  "appId": "com.nefrus.ai",
+  "appName": "NEFRUS AI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

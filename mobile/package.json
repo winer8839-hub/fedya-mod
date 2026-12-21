@@ -1,0 +1,18 @@
+{
+  "name": "nefrus-ai-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEFRUS AI — Android-оболочка (Capacitor). Интерфейс берётся из ../public, ИИ работает на сервере.",
+  "scripts": {
+    "prepare-www": "node scripts/prepare-www.js",
+    "sync": "npm run prepare-www && npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
